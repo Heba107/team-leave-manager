@@ -14,7 +14,7 @@ const BADGE_COLORS = [
   "bg-sky-50 text-sky-700 ring-sky-200",
   "bg-pink-50 text-pink-700 ring-pink-200",
   "bg-lime-50 text-lime-800 ring-lime-200",
-  "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  "bg-teal-wash text-navy ring-teal-line",
   "bg-amber-50 text-amber-800 ring-amber-200",
 ];
 

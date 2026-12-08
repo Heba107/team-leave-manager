@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Loading />
         ) : blocked ? (
           <Card className="mx-auto mt-10 max-w-md p-6 text-sm text-zinc-600">
-            <h1 className="text-lg font-semibold text-zinc-900">Admins only</h1>
+            <h1 className="text-lg font-bold text-zinc-900">Admins only</h1>
             <p className="mt-1">This page is available to team leads. You can submit requests and see your balance on the Dashboard.</p>
           </Card>
         ) : (

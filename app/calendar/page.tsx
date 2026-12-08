@@ -72,7 +72,7 @@ export default function CalendarPage() {
           <Button variant="secondary" size="sm" onClick={() => step(1)} aria-label="Next">
             →
           </Button>
-          <h2 className="ml-2 text-lg font-semibold text-zinc-900">{title}</h2>
+          <h2 className="ml-2 text-lg font-bold text-zinc-900">{title}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {admin && (
@@ -93,7 +93,7 @@ export default function CalendarPage() {
           </select>
           )}
           <label className="flex items-center gap-2 text-zinc-600">
-            <input type="checkbox" checked={showPending} onChange={(e) => setShowPending(e.target.checked)} className="accent-indigo-600" />
+            <input type="checkbox" checked={showPending} onChange={(e) => setShowPending(e.target.checked)} className="accent-teal" />
             Show pending
           </label>
           <div className="inline-flex rounded-lg bg-zinc-100 p-1">
@@ -224,13 +224,13 @@ function MonthView({ data, leaves, anchor, today }: { data: AppData; leaves: Lea
                 <span
                   className={cx(
                     "flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium",
-                    day === today ? "bg-indigo-600 text-white" : inMonth ? "text-zinc-700" : "text-zinc-400",
+                    day === today ? "bg-teal text-white" : inMonth ? "text-zinc-700" : "text-zinc-400",
                   )}
                 >
                   {Number(day.slice(8))}
                 </span>
                 {overlap && (
-                  <span className="rounded bg-amber-200 px-1 text-[10px] font-semibold text-amber-900" title={`${distinct} people off`}>
+                  <span className="rounded bg-amber-200 px-1 text-[10px] font-bold text-amber-900" title={`${distinct} people off`}>
                     ⚠ {distinct}
                   </span>
                 )}
@@ -307,11 +307,11 @@ function WeekView({
                   )}
                 >
                   <div className="uppercase">{WEEKDAY_SHORT[dayOfWeek(d)]}</div>
-                  <div className={cx("mx-auto mt-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm", d === today && "bg-indigo-600 text-white")}>
+                  <div className={cx("mx-auto mt-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm", d === today && "bg-teal text-white")}>
                     {Number(d.slice(8))}
                   </div>
-                  {holiday && <div className="mt-0.5 truncate text-[10px] font-semibold" title={holiday.name}>🎉 {holiday.name}</div>}
-                  {count >= 2 && <div className="mt-0.5 text-[10px] font-semibold">⚠ {count} off</div>}
+                  {holiday && <div className="mt-0.5 truncate text-[10px] font-bold" title={holiday.name}>🎉 {holiday.name}</div>}
+                  {count >= 2 && <div className="mt-0.5 text-[10px] font-bold">⚠ {count} off</div>}
                 </th>
               );
             })}

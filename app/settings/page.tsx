@@ -73,7 +73,7 @@ export default function SettingsPage() {
       <Card className="mb-6 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="font-semibold">Public holidays</h2>
+            <h2 className="font-bold">Public holidays</h2>
             <p className="mt-1 text-sm text-zinc-500">
               Holidays are skipped when counting leave days, like weekends. Add multi-day holidays such as Eid as one range.
             </p>
@@ -137,7 +137,7 @@ export default function SettingsPage() {
 
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="font-semibold">Weekend days</h2>
+          <h2 className="font-bold">Weekend days</h2>
           <p className="mt-1 text-sm text-zinc-500">Skipped when counting leave days. A Sunday–Thursday week uses Friday + Saturday.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {WEEKDAY_NAMES.map((name, i) => (
@@ -146,7 +146,7 @@ export default function SettingsPage() {
                 onClick={() => toggleDay(i)}
                 className={cx(
                   "rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ring-inset",
-                  settings.weekendDays.includes(i) ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white text-zinc-700 ring-zinc-300 hover:bg-zinc-50",
+                  settings.weekendDays.includes(i) ? "bg-teal text-white ring-teal" : "bg-white text-zinc-700 ring-zinc-300 hover:bg-zinc-50",
                 )}
               >
                 {name}
@@ -156,7 +156,7 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-semibold">Annual balance rules</h2>
+          <h2 className="font-bold">Annual balance rules</h2>
           <p className="mt-1 text-sm text-zinc-500">
             Leave types deducted from each employee&apos;s annual allowance (set per employee on the Employees page). Hourly permissions never
             deduct days.
@@ -168,7 +168,7 @@ export default function SettingsPage() {
                 onClick={() => toggleDeducting(t)}
                 className={cx(
                   "rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ring-inset",
-                  settings.deductingTypes.includes(t) ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white text-zinc-700 ring-zinc-300 hover:bg-zinc-50",
+                  settings.deductingTypes.includes(t) ? "bg-teal text-white ring-teal" : "bg-white text-zinc-700 ring-zinc-300 hover:bg-zinc-50",
                 )}
               >
                 {t}
@@ -196,7 +196,7 @@ export default function SettingsPage() {
             <label className="flex items-center gap-2 text-sm font-medium text-zinc-800">
               <input
                 type="checkbox"
-                className="accent-indigo-600"
+                className="accent-teal"
                 checked={settings.carryForwardEnabled}
                 onChange={(e) => actions.updateSettings({ carryForwardEnabled: e.target.checked })}
               />
@@ -233,7 +233,7 @@ export default function SettingsPage() {
       </div>
 
       <Card className="mb-6 p-5">
-        <h2 className="font-semibold">Leave request emails</h2>
+        <h2 className="font-bold">Leave request emails</h2>
         <p className="mt-1 text-sm text-zinc-500">
           A new request from an employee emails their direct manager (set on the Employees page) and the General Manager. A team
           lead&apos;s own request emails the General Manager only. If neither is set, all other admins are emailed. Every admin can still
@@ -262,7 +262,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card className="mb-6 p-5">
-        <h2 className="font-semibold">Who can sign up</h2>
+        <h2 className="font-bold">Who can sign up</h2>
         <p className="mt-1 text-sm text-zinc-500">
           Email domains allowed to create an account, separated by commas. New accounts start as Employees. Leave empty to allow any
           email address.
@@ -288,7 +288,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-semibold">Data</h2>
+        <h2 className="font-bold">Data</h2>
         <p className="mt-1 text-sm text-zinc-500">
           Stored in Supabase: {data.employees.length} members, {data.leaves.length} leave records, {holidays.length} holidays.
         </p>

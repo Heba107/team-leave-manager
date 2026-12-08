@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Tajawal } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Aman Stores Design System typeface: Tajawal 400/500/700/900 (Cairo fallback in globals.css).
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
+  subsets: ["latin", "arabic"],
+  weight: ["400", "500", "700", "900"],
 });
 
 export const metadata: Metadata = {
@@ -20,11 +17,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 lg:flex-row">
+    <html lang="en" className={`${tajawal.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-surface-image text-ink lg:flex-row">
         <AppShell>{children}</AppShell>
       </body>
     </html>

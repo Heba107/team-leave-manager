@@ -204,7 +204,7 @@ function TeamDashboard({ data }: { data: AppData }) {
               {lowBalance.map(({ e, b }) => (
                 <li key={e.id} className="flex items-center justify-between px-5 py-3 text-sm">
                   <span className="font-medium text-zinc-900">{e.name}</span>
-                  <span className={cx("tabular-nums", b.remaining < 0 ? "font-semibold text-rose-700" : "text-zinc-600")}>
+                  <span className={cx("tabular-nums", b.remaining < 0 ? "font-bold text-rose-700" : "text-zinc-600")}>
                     {formatDays(b.remaining)} days left
                     {b.carriedAvailable > 0 && <span className="text-zinc-400"> (incl. {formatDays(b.carriedAvailable)} carried)</span>}
                     {b.pending > 0 && <span className="text-zinc-400"> · {formatDays(b.pending)} pending</span>}
@@ -226,7 +226,7 @@ function TeamDashboard({ data }: { data: AppData }) {
             </div>
           ) : (
             <EmptyState>
-              No upcoming holidays configured. <Link href="/settings" className="text-indigo-600 underline">Add them in Settings</Link>.
+              No upcoming holidays configured. <Link href="/settings" className="text-offer-blue underline">Add them in Settings</Link>.
             </EmptyState>
           )}
         </Panel>
@@ -292,9 +292,9 @@ function MyDashboard({ data }: { data: AppData }) {
 
       <Card className="mt-4 p-5">
         <div className="flex h-3 overflow-hidden rounded-full bg-zinc-100">
-          <div className="bg-indigo-600" style={{ width: `${pct}%` }} title={`Used: ${formatDays(balance.used)}`} />
+          <div className="bg-teal" style={{ width: `${pct}%` }} title={`Used: ${formatDays(balance.used)}`} />
           <div className="bg-zinc-300" style={{ width: `${expiredPct}%` }} title={`Expired carried days: ${formatDays(balance.carriedExpired)}`} />
-          <div className="pending-stripes bg-indigo-300" style={{ width: `${pendingPct}%` }} title={`Pending: ${formatDays(balance.pending)}`} />
+          <div className="pending-stripes bg-teal/40" style={{ width: `${pendingPct}%` }} title={`Pending: ${formatDays(balance.pending)}`} />
         </div>
         <div className="mt-2 flex flex-wrap gap-4 text-xs text-zinc-500">
           <span>
@@ -367,7 +367,7 @@ function Panel({ title, tone, children }: { title: string; tone?: "warning"; chi
   return (
     <Card className={tone === "warning" ? "border-amber-300" : undefined}>
       <div className={tone === "warning" ? "rounded-t-xl border-b border-amber-200 bg-amber-50 px-5 py-3" : "border-b border-zinc-100 px-5 py-3"}>
-        <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
+        <h2 className="text-sm font-bold text-zinc-900">{title}</h2>
       </div>
       {children}
     </Card>

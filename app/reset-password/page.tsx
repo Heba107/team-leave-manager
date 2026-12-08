@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Card, Field, inputClass } from "@/components/ui";
+import { Button, Card, Field, inputClass, Logo } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase/client";
 
 type Stage = "checking" | "ready" | "saving" | "done" | "invalid";
@@ -84,8 +84,8 @@ export default function ResetPasswordPage() {
     <div className="flex min-h-screen w-full items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">TL</div>
-          <h1 className="text-xl font-semibold text-zinc-900">Choose a new password</h1>
+          <Logo height={40} />
+          <h1 className="text-xl font-bold text-zinc-900">Choose a new password</h1>
         </div>
         <Card className="p-6">
           {stage === "checking" && <p className="text-sm text-zinc-500">Checking your reset link…</p>}
