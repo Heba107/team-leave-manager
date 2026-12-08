@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { STATUS_STYLES, TYPE_STYLES } from "@/lib/leave";
 import { actions, reload, useStore } from "@/lib/store";
@@ -12,16 +13,16 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
 const BUTTON: Record<ButtonVariant, string> = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm",
-  secondary: "bg-white text-zinc-700 ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50 shadow-sm",
-  danger: "bg-rose-600 text-white hover:bg-rose-500 shadow-sm",
+  primary: "bg-teal text-white hover:bg-teal-hover",
+  secondary: "bg-white text-ink-strong ring-1 ring-inset ring-line hover:bg-surface-hover",
+  danger: "bg-rose-600 text-white hover:bg-rose-500",
   ghost: "text-zinc-600 hover:bg-zinc-100",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", size: "sm" | "md" = "md") {
   return cx(
-    "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-    size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-2 text-sm",
+    "inline-flex items-center justify-center gap-1.5 rounded-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+    size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-[22.5px] text-[14.4px]",
     BUTTON[variant],
   );
 }
@@ -35,16 +36,30 @@ export function Button({
   return <button type="button" {...props} className={cx(buttonClass(variant, size), className)} />;
 }
 
+/** Aman logo from the Aman Stores Design System. Full colour on light grounds, reversed (white) on teal/navy. */
+export function Logo({ height = 28, reversed = false, className }: { height?: number; reversed?: boolean; className?: string }) {
+  return (
+    <Image
+      src={reversed ? "/brand/aman-logo-reversed.png" : "/brand/aman-logo.png"}
+      alt="Aman"
+      width={Math.round((height * 1370) / 407)}
+      height={height}
+      priority
+      className={cx("object-contain", className)}
+    />
+  );
+}
+
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("rounded-xl border border-zinc-200 bg-white shadow-sm", className)}>{children}</div>;
+  return <div className={cx("rounded-xl border border-line bg-surface", className)}>{children}</div>;
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-        {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
+        <h1 className="text-[27px] leading-[40.5px] font-bold text-ink">{title}</h1>
+        {description && <p className="mt-0.5 text-sm text-ink-subtle">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -65,7 +80,7 @@ export function StatCard({
   return (
     <Card className={cx("p-5", tone === "warning" && "border-amber-300 bg-amber-50")}>
       <p className={cx("text-sm font-medium", tone === "warning" ? "text-amber-800" : "text-zinc-500")}>{label}</p>
-      <p className={cx("mt-2 text-3xl font-semibold", tone === "warning" ? "text-amber-900" : "text-zinc-900")}>
+      <p className={cx("mt-2 text-3xl font-bold", tone === "warning" ? "text-amber-900" : "text-zinc-900")}>
         {value}
       </p>
       {hint && <p className={cx("mt-1 text-xs", tone === "warning" ? "text-amber-700" : "text-zinc-500")}>{hint}</p>}
@@ -100,7 +115,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
 }
 
 export const inputClass =
-  "block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 outline-none";
+  "block w-full rounded-xs border-0 bg-white px-3 py-2 text-sm text-ink ring-1 ring-inset ring-line placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-teal outline-none";
 
 export function Modal({
   open,
@@ -125,12 +140,12 @@ export function Modal({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl p-0 shadow-xl backdrop:bg-zinc-900/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl p-0 shadow-panel backdrop:bg-overlay"
     >
       {open && (
         <div className="p-6">
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-zinc-900">{title}</h2>
+            <h2 className="text-lg font-bold text-zinc-900">{title}</h2>
             <button onClick={onClose} className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600" aria-label="Close">
               ✕
             </button>
@@ -151,7 +166,7 @@ export function Loading() {
   if (status === "error") {
     return (
       <div className="mx-auto mt-10 max-w-xl rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900">
-        <p className="font-semibold">Couldn&apos;t load data from Supabase</p>
+        <p className="font-bold">Couldn&apos;t load data from Supabase</p>
         <p className="mt-1">{error}</p>
         <Button className="mt-4" onClick={() => reload()}>
           Try again
@@ -239,7 +254,7 @@ export function Toaster() {
           key={t.id}
           role={t.tone === "error" ? "alert" : "status"}
           className={cx(
-            "pointer-events-auto flex w-full items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg",
+            "pointer-events-auto flex w-full items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm shadow-panel",
             t.tone === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900",
           )}
         >

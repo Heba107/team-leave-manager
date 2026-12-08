@@ -255,9 +255,9 @@ export default function ReportsPage() {
         )}
       </Card>
 
-      <div className="mb-6 rounded-xl border border-indigo-100 bg-indigo-50 px-5 py-4 text-sm text-indigo-900">
-        <p className="font-semibold">How these numbers are counted</p>
-        <ul className="mt-1 list-inside list-disc space-y-0.5 text-indigo-800">
+      <div className="mb-6 rounded-xl border border-teal-line bg-teal-wash px-5 py-4 text-sm text-navy">
+        <p className="font-bold">How these numbers are counted</p>
+        <ul className="mt-1 list-inside list-disc space-y-0.5 text-navy">
           <li>
             <strong>Occasions</strong> = number of separate approved leave records (a 5-day holiday is 1 occasion).
           </li>
@@ -292,7 +292,7 @@ export default function ReportsPage() {
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card>
           <div className="border-b border-zinc-100 px-5 py-3">
-            <h2 className="text-sm font-semibold">By leave type</h2>
+            <h2 className="text-sm font-bold">By leave type</h2>
           </div>
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wide text-zinc-500">
@@ -312,7 +312,7 @@ export default function ReportsPage() {
                   <td className="px-5 py-2.5 text-right tabular-nums">{formatDays(byType[t].days)}</td>
                 </tr>
               ))}
-              <tr className="bg-zinc-50 font-semibold">
+              <tr className="bg-zinc-50 font-bold">
                 <td className="px-5 py-2.5">Total</td>
                 <td className="px-5 py-2.5 text-right tabular-nums">{totalOccasions}</td>
                 <td className="px-5 py-2.5 text-right tabular-nums">{formatDays(totalDays)}</td>
@@ -338,7 +338,7 @@ export default function ReportsPage() {
 
         <Card className="xl:col-span-2">
           <div className="border-b border-zinc-100 px-5 py-3">
-            <h2 className="text-sm font-semibold">By team member — {label}</h2>
+            <h2 className="text-sm font-bold">By team member — {label}</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
@@ -366,7 +366,7 @@ export default function ReportsPage() {
                       {!s.employee.active && <span className="ml-1 text-xs text-zinc-400">(inactive)</span>}
                     </td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{s.occasions}</td>
-                    <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{formatDays(s.days)}</td>
+                    <td className="px-4 py-2.5 text-right font-bold tabular-nums">{formatDays(s.days)}</td>
                     {LEAVE_TYPES.map((t) => (
                       <td key={t} className="px-3 py-2.5 text-right tabular-nums text-zinc-500">
                         {s.byType[t].occasions ? `${s.byType[t].occasions} / ${formatDays(s.byType[t].days)}d` : "—"}

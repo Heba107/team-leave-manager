@@ -257,7 +257,7 @@ export function LeaveForm({
           <div className="flex gap-4 text-sm">
             {(["times", "total"] as const).map((m) => (
               <label key={m} className="flex items-center gap-1.5 text-zinc-700">
-                <input type="radio" checked={hourMode === m} onChange={() => setHourMode(m)} className="accent-indigo-600" />
+                <input type="radio" checked={hourMode === m} onChange={() => setHourMode(m)} className="accent-teal" />
                 {m === "times" ? "Start / end time" : "Total hours"}
               </label>
             ))}
@@ -292,11 +292,11 @@ export function LeaveForm({
         <p>
           <span className="text-zinc-500">Duration: </span>
           {hourly ? (
-            <span className="font-semibold text-zinc-900">
+            <span className="font-bold text-zinc-900">
               {hours ? `${hours} hour${hours === 1 ? "" : "s"}` : "—"} <span className="font-normal text-zinc-500">(permission, no days deducted)</span>
             </span>
           ) : (
-            <span className="font-semibold text-zinc-900">
+            <span className="font-bold text-zinc-900">
               {formatDays(days)} leave day{days === 1 ? "" : "s"}
             </span>
           )}
@@ -414,7 +414,7 @@ export function AttachmentLink({ path, compact }: { path: string; compact?: bool
         if (url && tab) tab.location.href = url;
         else tab?.close();
       }}
-      className="inline-flex max-w-full items-center gap-1 truncate text-indigo-600 hover:underline"
+      className="inline-flex max-w-full items-center gap-1 truncate text-offer-blue hover:underline"
     >
       📎 {compact ? "Certificate" : name}
     </button>

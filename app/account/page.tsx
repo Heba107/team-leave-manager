@@ -65,7 +65,7 @@ function ProfileCard({ data }: { data: AppData }) {
 
   return (
     <Card className="p-6">
-      <h2 className="text-base font-semibold text-zinc-900">Profile</h2>
+      <h2 className="text-base font-bold text-zinc-900">Profile</h2>
       <form onSubmit={save} noValidate className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="flex-1">
           <Field label="Full name" error={touched ? nameError : ""}>
@@ -142,7 +142,7 @@ function PasswordCard() {
 
   return (
     <Card className="p-6">
-      <h2 className="text-base font-semibold text-zinc-900">Change password</h2>
+      <h2 className="text-base font-bold text-zinc-900">Change password</h2>
       <p className="mt-1 text-sm text-zinc-500">
         {MIN_PASSWORD}–{MAX_PASSWORD} characters. You&apos;ll stay signed in on this device.
       </p>

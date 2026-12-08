@@ -175,7 +175,7 @@ function LeavesView() {
               Showing {visible.length} of {leaves.length} records
             </span>
             <button
-              className="font-medium text-indigo-600 hover:underline"
+              className="font-medium text-offer-blue hover:underline"
               onClick={() => {
                 setQuery("");
                 setTypeFilter("");

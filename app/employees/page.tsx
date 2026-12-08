@@ -116,7 +116,7 @@ export default function EmployeesPage() {
                         <p className={cx("font-medium", e.active ? "text-zinc-900" : "text-zinc-500")}>
                           {e.name}
                           {e.role === "admin" && (
-                            <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">Admin</span>
+                            <span className="ml-2 rounded-full bg-teal-wash px-2 py-0.5 text-xs font-medium text-navy">Admin</span>
                           )}
                           {e.squadId && (
                             <span className="ml-2">
@@ -164,7 +164,7 @@ export default function EmployeesPage() {
                       </td>
                       <td
                         className={cx(
-                          "px-4 py-3 text-right font-semibold tabular-nums",
+                          "px-4 py-3 text-right font-bold tabular-nums",
                           b.remaining < 0 ? "text-rose-700" : b.remaining <= 3 ? "text-amber-700" : "text-zinc-900",
                         )}
                       >

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { actions, isAdmin, useAppData } from "@/lib/store";
-import { cx } from "./ui";
+import { cx, Logo } from "./ui";
 
 const LINKS = [
   { href: "/", label: "Dashboard", icon: "▦", adminOnly: false },
@@ -38,8 +38,8 @@ export function Nav() {
             href={l.href}
             onClick={() => setOpen(false)}
             className={cx(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              isActive ? "bg-indigo-50 text-indigo-700" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
+              "flex items-center gap-3 rounded-lg border-s-[3px] px-3 py-2 text-[14.4px] font-medium transition-colors",
+              isActive ? "border-teal bg-teal-wash font-bold text-navy" : "border-transparent text-ink-strong hover:bg-surface-hover hover:text-ink",
             )}
           >
             <span className="w-5 text-center" aria-hidden>
@@ -53,14 +53,14 @@ export function Nav() {
   );
 
   const user = data && (
-    <div className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-2">
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-line-soft bg-surface-image px-3 py-2">
       <Link
         href="/account"
         onClick={() => setOpen(false)}
         title="My account: profile and password"
         className="flex min-w-0 items-center gap-2 rounded-md hover:opacity-80"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-wash text-xs font-bold text-navy">
           {initials(data.me.name)}
         </span>
         <span className="min-w-0">
@@ -76,33 +76,36 @@ export function Nav() {
 
   const brand = (
     <div className="flex items-center gap-2">
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">TL</div>
-      <span className="font-semibold text-zinc-900">Team Leave</span>
+      <Logo height={28} />
+      <span className="border-s border-line-soft ps-2 text-[13.5px] font-bold text-ink-strong">Team Leave</span>
     </div>
   );
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-e border-line-soft bg-surface px-4 py-6 lg:flex">
         <div className="mb-8 px-2">{brand}</div>
         <div className="flex-1">{links}</div>
         {user}
       </aside>
-      <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 lg:hidden">
-        {brand}
+      <header className="flex h-16 items-center justify-between bg-teal px-4 lg:hidden">
+        <div className="flex items-center gap-2">
+          <Logo height={26} reversed />
+          <span className="border-s border-white/40 ps-2 text-[14.4px] font-bold text-white">Team Leave</span>
+        </div>
         <div className="flex items-center gap-1">
           {data && (
             <Link
               href="/account"
               aria-label="My account"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-bold text-navy"
             >
               {initials(data.me.name)}
             </Link>
           )}
           <button
             onClick={() => setOpen((o) => !o)}
-            className="rounded-lg p-2 text-zinc-600 hover:bg-zinc-100"
+            className="rounded-lg p-2 text-lg text-white hover:bg-white/15"
             aria-label="Toggle navigation"
           >
             ☰
@@ -110,7 +113,7 @@ export function Nav() {
         </div>
       </header>
       {open && (
-        <div className="space-y-3 border-b border-zinc-200 bg-white px-4 py-3 lg:hidden">
+        <div className="space-y-3 bg-surface px-4 py-3 shadow-nav lg:hidden">
           {links}
           {user}
         </div>

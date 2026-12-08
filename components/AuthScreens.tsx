@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { actions } from "@/lib/store";
-import { Button, Card, Field, inputClass } from "./ui";
+import { Button, Card, Field, inputClass, Logo } from "./ui";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -75,8 +75,8 @@ export function LoginScreen() {
     <div className="flex min-h-screen w-full items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">TL</div>
-          <h1 className="text-xl font-semibold text-zinc-900">
+          <Logo height={40} />
+          <h1 className="text-xl font-bold text-zinc-900">
             {mode === "signin" ? "Sign in to Team Leave" : mode === "signup" ? "Create your account" : "Reset your password"}
           </h1>
           {mode === "signup" && (
@@ -120,13 +120,13 @@ export function LoginScreen() {
         </Card>
         <div className="mt-4 flex justify-center gap-4 text-sm">
           {mode !== "signin" && (
-            <button className="font-medium text-indigo-600 hover:underline" onClick={() => switchTo("signin")}>
+            <button className="font-medium text-offer-blue hover:underline" onClick={() => switchTo("signin")}>
               Back to sign in
             </button>
           )}
           {mode === "signin" && (
             <>
-              <button className="font-medium text-indigo-600 hover:underline" onClick={() => switchTo("signup")}>
+              <button className="font-medium text-offer-blue hover:underline" onClick={() => switchTo("signup")}>
                 Create an account
               </button>
               <button className="text-zinc-500 hover:underline" onClick={() => switchTo("reset")}>
@@ -144,7 +144,7 @@ export function UnlinkedScreen({ email }: { email: string }) {
   return (
     <div className="flex min-h-screen w-full items-center justify-center px-4">
       <Card className="max-w-md p-6 text-sm text-zinc-600">
-        <h1 className="text-lg font-semibold text-zinc-900">Your access is turned off</h1>
+        <h1 className="text-lg font-bold text-zinc-900">Your access is turned off</h1>
         <p className="mt-2">
           You&apos;re signed in as <strong className="text-zinc-900">{email}</strong>, but your team member profile has been
           deactivated. Ask your team lead to reactivate it on the Employees page, then reload.
