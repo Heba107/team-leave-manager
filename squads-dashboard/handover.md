@@ -201,8 +201,8 @@ None in the final run.
 | TC-8.4-02 | the morning email arrives in a real inbox | — | BLOCKED | needs a Resend key and your OK |
 | TC-8.5-01 | no write request reached the database or Jira during the whole run | browser, stand-ins | PASS |  |
 | TC-8.5-02 | Team Leave Manager working tree is clean (git status) | command | PASS |  |
-| TC-9.1-01 | Vercel project created with env vars | — | BLOCKED | you said: not yet |
-| TC-9.2-01 | deployed dashboard and first morning email checked | — | BLOCKED | you said: not yet |
+| TC-9.1-01 | Vercel project created with env vars | — | BLOCKED | you said: GitHub only, no Vercel or Supabase push |
+| TC-9.2-01 | deployed dashboard and first morning email checked | — | BLOCKED | you said: GitHub only, no Vercel or Supabase push |
 | TC-10.1-01 | the query asks for assigned tasks only, and unassigned never get a bar | unit | PASS |  |
 | TC-10.2-01 | one bar per assignee, one segment per status, ordered to-do → done | unit | PASS |  |
 | TC-10.3-01 | totals and segment counts add up; tooltip lists keys and summaries | unit | PASS |  |

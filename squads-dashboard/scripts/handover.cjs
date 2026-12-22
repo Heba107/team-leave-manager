@@ -54,8 +54,8 @@ async function devServer() {
     ["TC-4.2-03", "your real admin account is let in", "needs real Supabase keys and your password"],
     ["TC-8.2-01", "local run with real leave data and real Jira: 8 squads, tasks for FSR/FS/MICRO/FI", "needs real credentials"],
     ["TC-8.4-02", "the morning email arrives in a real inbox", "needs a Resend key and your OK"],
-    ["TC-9.1-01", "Vercel project created with env vars", "you said: not yet"],
-    ["TC-9.2-01", "deployed dashboard and first morning email checked", "you said: not yet"],
+    ["TC-9.1-01", "Vercel project created with env vars", "you said: GitHub only, no Vercel or Supabase push"],
+    ["TC-9.2-01", "deployed dashboard and first morning email checked", "you said: GitHub only, no Vercel or Supabase push"],
   ];
   const realFile = path.join(root, "test-results-real-sprint.json");
   const real = fs.existsSync(realFile) ? JSON.parse(fs.readFileSync(realFile)) : null;
