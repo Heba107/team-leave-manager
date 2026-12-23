@@ -26,7 +26,7 @@ async function devServer() {
   tryRun("npx vitest run --reporter=json --outputFile=test-results-unit.json");
   for (const f of JSON.parse(fs.readFileSync(path.join(root, "test-results-unit.json"))).testResults)
     for (const a of f.assertionResults) {
-      const [, id, title] = a.title.match(/^(TC-[\d.]+-\d+) (.*)$/);
+      const [, id, title] = a.title.match(/^(TC-(?:[\d.]+|L)-\d+) (.*)$/);
       cases.push({ id, title, how: "unit", status: a.status === "passed" ? "PASS" : a.status === "failed" ? "FAIL" : "NOT RUN" });
     }
   fs.rmSync(path.join(root, "test-results-e2e.json"), { force: true });
@@ -45,6 +45,16 @@ async function devServer() {
   check("TC-8.1-03", "TypeScript type-check passes", "command", tryRun("npm run typecheck"));
   const dirty = sh("git status --porcelain", LEAVE_APP).trim();
   check("TC-8.5-02", "Team Leave Manager working tree is clean (git status)", "command", { ok: !dirty, error: dirty });
+
+  fs.rmSync(path.join(root, "test-results-live-app.json"), { force: true });
+  tryRun("node scripts/live-app-e2e.cjs");
+  const liveApp = path.join(root, "test-results-live-app.json");
+  if (fs.existsSync(liveApp))
+    for (const r of JSON.parse(fs.readFileSync(liveApp))) cases.push({ id: r.id, title: r.title, how: "browser, fake Jira and leave app", status: r.ok ? "PASS" : "FAIL" });
+  else check("TC-L-08", "live dashboard browser checks run", "browser", { ok: false, error: "did not run" });
+  check("TC-L-21", "the token prompt stays hidden and the token is not saved", "real terminal, fake Jira", tryRun("python3 -I scripts/live-prompt-check.py"));
+  const own = cases.find((c) => c.id === "TC-1.1-02" && c.status === "FAIL");
+  if (own) own.note = "expected: the dashboard is now a folder inside the Team Leave Manager repository, where you had it pushed";
 
   const blocked = [
     ["TC-0.1-01", "Jira keys for squads 5–8 are set in config/squads.ts", "needs your choice of project keys"],
@@ -91,7 +101,7 @@ async function devServer() {
     "8.1": "Tests and build", "8.2": "Run with real credentials", "8.3": "Yellow notes, themes, phone width", "8.4": "Real test email", "8.5": "Leave app untouched",
     "9.1": "Vercel project", "9.2": "Deploy",
     "10.1": "Assigned only", "10.2": "Stacked bars", "10.3": "Counts and tooltip", "10.4": "Sprint scope", "10.5": "Check against real sprint",
-    "11.1": "All spaces", "11.2": "Comments", "11.3": "Jira links", "11.4": "Switcher, preview, live route",
+    "L": "Live dashboard (single file)", "11.1": "All spaces", "11.2": "Comments", "11.3": "Jira links", "11.4": "Switcher, preview, live route",
   };
   const byTask = (t) => cases.filter((c) => c.id.startsWith(`TC-${t}-`));
   const rows = Object.entries(tasks).map(([t, name]) => {
@@ -139,6 +149,13 @@ Needs Node.js 20 or newer. The link works only while the command is running.
 
 ## What was built
 The original \`~/squads-dashboard\` was not reachable (not on GitHub, and this session can't use your computer), so the app was **rebuilt from spec.md, plan.md and task.md**. It is not your earlier code. If you still have that folder, compare before replacing it.
+
+## Live dashboard (squads-live.cjs)
+Tests TC-L-01 to TC-L-21. Run \`npm run test:live\` for 01–20. They use fake Jira and leave services.
+
+- Also run once by hand against your real Jira on 23 Dec 2026: all four projects loaded in about 28s; overview, FSR squad view, watchlist, CSV and Refresh worked with no page errors. Numbers were not all checked against Jira separately.
+- Not covered: your real leave app (leave flags ran on fake data only); digest, drafts and aliases on real data; Windows or Mac.
+- How to run it: see \`live/README.md\`.
 
 ## By task
 | Task | | Passed | Failed | Blocked | Result |

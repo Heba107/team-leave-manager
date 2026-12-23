@@ -36,8 +36,8 @@ const fake = http.createServer((req, res) => {
 (async () => {
   const results = [];
   const check = async (id, name, fn) => {
-    try { await fn(); results.push([id, true]); console.log("PASS", id, name); }
-    catch (e) { results.push([id, false]); console.log("FAIL", id, name, "-", e.message.split("\n")[0]); }
+    try { await fn(); results.push([id, true, name]); console.log("PASS", id, name); }
+    catch (e) { results.push([id, false, name]); console.log("FAIL", id, name, "-", e.message.split("\n")[0]); }
   };
   await new Promise((r) => fake.listen(54331, "127.0.0.1", r));
   const FAKE = "http://127.0.0.1:54331", APP = "http://localhost:3131";
@@ -153,6 +153,7 @@ const fake = http.createServer((req, res) => {
     app.kill();
     fake.close();
   }
+  fs.writeFileSync(path.join(__dirname, "..", "test-results-live-app.json"), JSON.stringify(results.map(([id, ok, title]) => ({ id, ok, title }))));
   const failed = results.filter((r) => !r[1]).length;
   console.log(`${results.length - failed}/${results.length} passed`);
   process.exit(failed || results.length < 13 ? 1 : 0);
