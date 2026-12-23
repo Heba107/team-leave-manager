@@ -107,7 +107,7 @@ Tests TC-L-01 to TC-L-21. Run `npm run test:live` for 01–20. They use fake Jir
 
 ## Failed test cases
 - TC-1.1-02 the app is its own git repository: expected: the dashboard is now a folder inside the Team Leave Manager repository, where you had it pushed
-- TC-8.1-01 npm test passes: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- TC-8.1-01 npm test passes: fails only because of TC-1.1-02 (the same failure counted again)
 
 ## Every test case
 | ID | Test case | How | Result | Note |
@@ -198,7 +198,7 @@ Tests TC-L-01 to TC-L-21. Run `npm run test:live` for 01–20. They use fake Jir
 | TC-7.4-01 | vercel.json covers 08:00 Cairo in winter and summer and only one run sends | unit | PASS |  |
 | TC-7.5-01 | skips weekends and holidays | unit | PASS |  |
 | TC-7.5-02 | dryRun returns the email without sending | unit | PASS |  |
-| TC-8.1-01 | npm test passes | command | FAIL | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |
+| TC-8.1-01 | npm test passes | command | FAIL | fails only because of TC-1.1-02 (the same failure counted again) |
 | TC-8.1-02 | npm run build passes (retried once after the Next.js security notice) | command | PASS |  |
 | TC-8.1-03 | TypeScript type-check passes | command | PASS |  |
 | TC-8.2-01 | local run with real leave data and real Jira: 8 squads, tasks for FSR/FS/MICRO/FI | — | BLOCKED | needs real credentials |
