@@ -7,3 +7,5 @@ next-env.d.ts
 !.env.example
 .vercel
 test-results*.json
+# Personal settings for the live dashboard
+squads-config.json

@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "node scripts/e2e.cjs",
-    "demo": "node scripts/demo.cjs"
+    "demo": "node scripts/demo.cjs",
+    "live": "node live/squads-live.cjs",
+    "test:live": "vitest run tests/live.test.ts && node scripts/live-app-e2e.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,0 +1,14 @@
+{
+  "squads": {
+    "Bill Payment": "",
+    "KSA": "",
+    "Product": "",
+    "Super App": "",
+    "MF": { "members": 6 }
+  },
+  "aliases": {
+    "Sarah Hassan": ["sarah.hassan", "sarah.hassan@example.com"]
+  },
+  "staleDays": 14,
+  "cacheMinutes": 5
+}
