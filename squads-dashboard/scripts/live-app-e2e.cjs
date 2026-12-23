@@ -139,6 +139,82 @@ const fake = http.createServer((req, res) => {
       await page.locator(".bar").first().waitFor();
       assert.match(await text("#m"), /Sondos Ahmed/);
     });
+    // Tasks that are blocked or stale but NOT overdue, so an ageing pill that leaked them would be caught.
+    projects.FSR.push(issue("FSR-4", "Heba Adel", { status: "Blocked", updated: -60 }), issue("FSR-5", "Heba Adel", { due: d(9), updated: -60 }));
+    await page.goto(APP + "/#");
+    await page.click("#refresh");
+    await page.waitForFunction(() => document.querySelector(".grid")?.innerText.includes("5 open"));
+    const fsr = page.locator(".grid .card").first();
+    const keys = async () => (await page.locator("#r tr td:first-child a").allInnerTexts()).sort();
+    const active = async () => [await page.locator(".quick button.on").innerText(), await page.locator(".tabs button.on").innerText()];
+    const open = async (label) => {
+      await page.goto(APP + "/#");
+      await fsr.getByRole("link", { name: label }).click();
+      await page.locator("#r").waitFor();
+    };
+    const inView = () => page.waitForFunction(() => Math.abs(document.getElementById("tasks").getBoundingClientRect().top) < 60 || scrollY + innerHeight >= document.body.scrollHeight - 2);
+    await page.setViewportSize({ width: 1280, height: 500 });
+
+    await check("TC-L-23", "overdue count opens exactly those tasks and scrolls to them", async () => {
+      await open("3 overdue");
+      assert.equal(new URL(page.url()).hash, "#s0?filter=overdue");
+      assert.deepEqual(await keys(), ["FSR-1", "FSR-2", "FSR-3"]);
+      assert.deepEqual(await active(), ["Overdue", "All tasks (5)"]);
+      await inView();
+      assert.ok(await page.evaluate(() => scrollY > 0));
+    });
+    await check("TC-L-24", "each ageing pill shows only overdue tasks of that age", async () => {
+      for (const [label, aging, key, pill] of [["1–3d: 1", "1-3d", "FSR-1", "Overdue 1–3 days"], ["4–14d: 1", "4-14d", "FSR-3", "Overdue 4–14 days"], ["over 14d: 1", "over-14d", "FSR-2", "Overdue over 14 days"]]) {
+        await open(label);
+        assert.equal(new URL(page.url()).hash, `#s0?filter=overdue&aging=${aging}`);
+        assert.deepEqual(await keys(), [key]);
+        assert.equal((await active())[0], pill);
+      }
+    });
+    await check("TC-L-25", "blocked and stale counts open exactly those tasks", async () => {
+      await open("2 blocked");
+      assert.deepEqual(await keys(), ["FSR-2", "FSR-4"]);
+      assert.equal((await active())[0], "Blocked");
+      await open("3 stale");
+      assert.deepEqual(await keys(), ["FSR-2", "FSR-4", "FSR-5"]);
+      assert.equal((await active())[0], "Stale");
+    });
+    await check("TC-L-26", "unassigned count still opens the unassigned tab with all its tasks", async () => {
+      await open("1 unassigned");
+      assert.deepEqual(await keys(), ["FSR-3"]);
+      assert.deepEqual(await active(), ["All open", "Unassigned (1)"]);
+    });
+    await check("TC-L-27", "reload, back and forward keep the filter, tab and dropdown in step", async () => {
+      await open("2 blocked");
+      await page.click('.quick button[data-v="stale"]');
+      await page.selectOption("#who", "Heba Adel");
+      await page.reload();
+      await page.locator("#r").waitFor();
+      assert.equal(await page.inputValue("#who"), "Heba Adel");
+      assert.equal((await active())[0], "Stale");
+      await inView();
+      await page.goBack();
+      await page.waitForFunction(() => document.getElementById("who")?.value === "");
+      assert.equal((await active())[0], "Stale");
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector(".quick button.on")?.innerText === "Blocked");
+      await page.goBack();
+      await page.locator(".grid").waitFor();
+      await page.goForward();
+      await page.locator("#r").waitFor();
+      assert.deepEqual(await keys(), ["FSR-2", "FSR-4"]);
+    });
+    await check("TC-L-28", "counts work from the keyboard with a visible focus ring", async () => {
+      await page.goto(APP + "/#");
+      await fsr.locator("h3 a").focus();
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => [document.activeElement.textContent, getComputedStyle(document.activeElement).outlineStyle, getComputedStyle(document.activeElement).cursor]);
+      assert.deepEqual(focused, ["3 overdue", "solid", "pointer"]);
+      await page.keyboard.press("Enter");
+      await page.locator("#r").waitFor();
+      assert.equal((await keys()).length, 3);
+    });
+
     await check("TC-L-20", "no token or key in the page, data or output; nothing written; foreign requests refused", async () => {
       const data = await (await fetch(APP + "/api/data")).text() + await (await fetch(APP)).text() + out;
       for (const secret of ["test-token-123", "test-key-456", Buffer.from("me@example.com:test-token-123").toString("base64")]) assert.ok(!data.includes(secret));

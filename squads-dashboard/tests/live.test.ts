@@ -56,6 +56,18 @@ describe("live dashboard rules", () => {
     expect(() => L.loadConfig({}, tmp({ squads: { Nope: "AB" } }))).toThrow("Unknown squad");
     expect(L.loadConfig({}, tmp()).squads).toHaveLength(8);
   });
+  it("TC-L-22 the address holds the filter, and a filtered link covers all tasks", () => {
+    expect(C.parseSquadHash("#s1?filter=overdue&aging=over-14d")).toMatchObject({ i: 1, view: "d15", scope: "all", filtered: true });
+    expect(C.parseSquadHash("#s1?filter=blocked")).toMatchObject({ view: "blocked", scope: "all" });
+    expect(C.parseSquadHash("#s1")).toMatchObject({ view: "late", scope: "assigned", filtered: false });
+    expect(C.parseSquadHash("#s1?filter=__proto__&aging=nope&scope=x")).toMatchObject({ view: "late", scope: "assigned" });
+    expect(C.parseSquadHash("#watch")).toBeNull();
+    for (const view of ["late", "d1", "d4", "d15", "soon", "blocked", "stale", "all"])
+      for (const scope of ["all", "assigned", "unassigned"]) {
+        const st = { view, scope, who: "A B & C", q: "x=1#", days: 30 };
+        expect(C.parseSquadHash(C.squadHash(2, st))).toMatchObject(st);
+      }
+  });
   it("TC-L-07 leave flags: focal out, both out, overdue while on leave", () => {
     const squads = [{ name: "MF", focal: "Sondos Ahmed", replacement: "Nayera Khaled" }];
     const emp = (id: string, name: string) => ({ id, name, email: "", active: true, squad_id: "q" });

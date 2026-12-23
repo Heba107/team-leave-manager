@@ -155,7 +155,7 @@ Needs Node.js 20 or newer. The link works only while the command is running.
 The original \`~/squads-dashboard\` was not reachable (not on GitHub, and this session can't use your computer), so the app was **rebuilt from spec.md, plan.md and task.md**. It is not your earlier code. If you still have that folder, compare before replacing it.
 
 ## Live dashboard (squads-live.cjs)
-Tests TC-L-01 to TC-L-21. Run \`npm run test:live\` for 01–20. They use fake Jira and leave services.
+Tests TC-L-01 to TC-L-28. Run \`npm run test:live\` for all but 21. They use fake Jira and leave services.
 
 - Also run once by hand against your real Jira on 23 Dec 2026: all four projects loaded in about 28s; overview, FSR squad view, watchlist, CSV and Refresh worked with no page errors. Numbers were not all checked against Jira separately.
 - Not covered: your real leave app (leave flags ran on fake data only); digest, drafts and aliases on real data; Windows or Mac.

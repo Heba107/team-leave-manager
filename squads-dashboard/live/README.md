@@ -31,6 +31,11 @@ With a leave app URL set, the script also asks for the `service_role` key (hidde
 That key can read and change the whole database, so use it only on your own computer. The script only reads.
 Shown: focal point out, both out, and people on approved leave today who own overdue tasks.
 
+## Clickable counts
+
+On a squad card, the overdue, ageing, blocked, stale and unassigned counts open that squad's task table with the filter applied.
+The address keeps the filter (for example `#s1?filter=overdue&aging=over-14d`), so reload, back/forward and bookmarks work.
+
 ## Rules used
 
 - Overdue age: 1–3, 4–14, and over 14 days.

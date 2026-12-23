@@ -111,7 +111,31 @@ function core() {
     if (d.note) out.push("", d.note.trim());
     return out.join("\n");
   }
-  return { norm, pretty, makeResolver, daysBetween, addDays, overdueDays, bucketOf, isSoon, isStale, stats, filterTasks, csvCell, toCsv, digest, draftText };
+  // Squad view address, e.g. #s1?filter=overdue&aging=over-14d. Without a filter: assigned, overdue (the default view).
+  const AGING = { "1-3d": "d1", "4-14d": "d4", "over-14d": "d15" };
+  const FILTERS = { overdue: "late", soon: "soon", blocked: "blocked", stale: "stale", all: "all" };
+  function parseSquadHash(hash) {
+    const m = String(hash).match(/^#s([0-7])(?:\?(.*))?$/);
+    if (!m) return null;
+    const p = new URLSearchParams(m[2] || "");
+    const filter = Object.hasOwn(FILTERS, p.get("filter")) ? p.get("filter") : "";
+    const aging = filter === "overdue" && Object.hasOwn(AGING, p.get("aging")) ? p.get("aging") : "";
+    // A filtered address without a scope means all tasks, so the rows match the card's count.
+    const scope = ["all", "assigned", "unassigned"].includes(p.get("scope")) ? p.get("scope") : filter ? "all" : "assigned";
+    const days = Math.floor(Number(p.get("days"))) || 0;
+    return { i: Number(m[1]), view: aging ? AGING[aging] : FILTERS[filter] || "late", scope, who: p.get("who") || "", q: p.get("q") || "", days: days > 0 ? days : 0, filtered: !!filter };
+  }
+  function squadHash(i, st) {
+    const view = st.view || "late", scope = st.scope || "all";
+    if (view === "late" && scope === "assigned" && !st.who && !st.q && !st.days) return "#s" + i;
+    const aging = Object.keys(AGING).find((k) => AGING[k] === view);
+    const p = new URLSearchParams({ filter: aging ? "overdue" : Object.keys(FILTERS).find((k) => FILTERS[k] === view) });
+    if (aging) p.set("aging", aging);
+    if (scope !== "all") p.set("scope", scope);
+    for (const k of ["who", "q", "days"]) if (st[k]) p.set(k, st[k]);
+    return "#s" + i + "?" + p;
+  }
+  return { parseSquadHash, squadHash, norm, pretty, makeResolver, daysBetween, addDays, overdueDays, bucketOf, isSoon, isStale, stats, filterTasks, csvCell, toCsv, digest, draftText };
 }
 const C = core();
 
@@ -293,12 +317,15 @@ async function buildSnapshot({ jira, site, config, leave, previous, now = new Da
 function client(C) {
   const main = document.getElementById("m"), note = document.getElementById("note"), bar = document.getElementById("sync"), button = document.getElementById("refresh");
   let D = null, offset = 0, error = "", busy = false;
-  const view = { scope: "assigned", view: "late", who: "", q: "", staleDays: 14, watch: "blocked" };
+  const view = { staleDays: 14 }, watched = { view: "blocked", who: "", q: "" };
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const link = (k) => `<a href="${e(D.site)}/browse/${e(k)}" target="_blank" rel="noopener">${e(k)}</a>`;
   const table = (head, rows) => `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") || `<tr><td class="muted">None</td></tr>`}</table>`;
   const red = (n) => (n ? `<span class="red">${n}</span>` : "0");
-  const aging = (s) => `<span class="chip">1–3d: ${s.d1}</span> <span class="chip">4–14d: ${s.d4}</span> <span class="chip">over 14d: ${s.d15}</span>`;
+  // A count that opens the squad's task table with the matching filter.
+  const days = () => (view.staleDays !== D.staleDays ? view.staleDays : 0);
+  const to = (i, v, text, cls, scope = "all") => `<a class="metric ${cls || ""}" href="${e(C.squadHash(i, { view: v, scope, days: days() }))}">${text}</a>`;
+  const aging = (i, s) => [["d1", "1–3d", s.d1], ["d4", "4–14d", s.d4], ["d15", "over 14d", s.d15]].map(([v, label, n]) => to(i, v, `${label}: ${n}`, "chip")).join(" ");
   const list = (key) => D.tasks[key] || [];
   const flagsOf = (name) => (D.leave.squads[name]?.flags || []).map((f) => `<div class="flag">${e(f)}</div>`).join("");
 
@@ -330,49 +357,49 @@ function client(C) {
       if (!q.key) return `<div class="card">${head}<p>Jira project not set yet</p>${flagsOf(q.name)}</div>`;
       if (q.error) return `<div class="card">${head}<p class="red">${e(q.key)}: ${e(q.error)}</p>${flagsOf(q.name)}</div>`;
       const s = C.stats(list(q.key), D.today, view.staleDays);
-      return `<div class="card">${head}<p><b>${s.open}</b> open · <span class="${s.overdue ? "red" : ""}">${s.overdue} overdue</span> · ${s.soon} due in 3 days</p><p>${aging(s)}</p>
-        <p class="muted">${s.blocked} blocked · ${s.stale} stale</p><a class="sub" href="#s${i}" data-unassigned="1">${s.unassigned} unassigned</a>${flagsOf(q.name)}</div>`;
+      return `<div class="card">${head}<p><b>${s.open}</b> open · ${to(i, "late", `${s.overdue} overdue`, s.overdue ? "red" : "")} · ${s.soon} due in 3 days</p><p>${aging(i, s)}</p>
+        <p class="muted">${to(i, "blocked", `${s.blocked} blocked`)} · ${to(i, "stale", `${s.stale} stale`)}</p><a class="sub metric" href="${e(C.squadHash(i, { view: "all", scope: "unassigned", days: days() }))}">${s.unassigned} unassigned</a>${flagsOf(q.name)}</div>`;
     });
     main.innerHTML = `<div class="card"><h3>Squad comparison</h3>${table(["Project", "Open", "Overdue", "Unassigned %", "Overdue per member"], compare)}</div>
       <p><button id="digest">Copy Morning Digest</button> <a href="#watch">Blocked &amp; stale watchlist</a> · <a href="#micro">MICRO sprint</a> · <a href="#draft">Notes &amp; overtime</a></p>
       <textarea id="fallback" rows="10" hidden></textarea><div class="grid">${cards.join("")}</div>`;
     document.getElementById("digest").onclick = (ev) => copy(C.digest(D, view.staleDays), ev.target);
-    main.querySelectorAll('.grid a[href^="#s"]').forEach((a) => (a.onclick = () => { view.scope = a.dataset.unassigned ? "unassigned" : "assigned"; view.view = a.dataset.unassigned ? "all" : "late"; view.who = ""; view.q = ""; }));
   }
 
   // Filterable task table, used by the squad views and the watchlist.
-  function taskPanel(box, all, views, key) {
+  function taskPanel(box, all, views, key, st, changed) {
     const names = [...new Set(all.map((t) => t.a).filter(Boolean))].sort();
-    if (!names.includes(view.who)) view.who = "";
+    if (!names.includes(st.who)) st.who = "";
+    if (!views.includes(st.view)) st.view = views[0];
     const labels = { late: "Overdue", d1: "Overdue 1–3 days", d4: "Overdue 4–14 days", d15: "Overdue over 14 days", soon: "Due in 3 days", blocked: "Blocked", stale: "Stale", all: "All open" };
-    box.innerHTML = `<div class="quick">${views.map((v) => `<button data-v="${v}">${labels[v]}</button>`).join("")}</div>
+    box.innerHTML = `<div class="quick">${views.map((v) => `<button type="button" data-v="${v}">${labels[v]}</button>`).join("")}</div>
       <select id="who"><option value="">Everyone</option>${names.map((n) => `<option>${e(n)}</option>`).join("")}</select>
       <input id="q" placeholder="Search key or summary"> <label>Stale after <input id="days" type="number" min="1" style="width:60px"> days</label>
       <button id="csv">Download CSV</button><div id="r"></div>`;
     const who = box.querySelector("#who"), q = box.querySelector("#q"), days = box.querySelector("#days");
-    who.value = view.who; q.value = view.q; days.value = view.staleDays;
+    who.value = st.who; q.value = st.q; days.value = view.staleDays;
     who.hidden = !names.length;
     let shown = [];
     const draw = () => {
-      if (!views.includes(view.view)) view.view = views[0];
-      box.querySelectorAll(".quick button").forEach((b) => b.classList.toggle("on", b.dataset.v === view.view));
-      shown = C.filterTasks(all, { ...view, scope: "all" }, D.today); // the caller already chose the tasks
+      box.querySelectorAll(".quick button").forEach((b) => { b.classList.toggle("on", b.dataset.v === st.view); b.setAttribute("aria-pressed", b.dataset.v === st.view); });
+      shown = C.filterTasks(all, { view: st.view, who: st.who, q: st.q, staleDays: view.staleDays, scope: "all" }, D.today); // the caller already chose the tasks
       box.querySelector("#r").innerHTML = `<p class="muted">${shown.length} tasks${shown.length > 200 ? ", first 200 shown (CSV has all)" : ""}</p>` +
         table(["Key", "Summary", "Status", "Assignee", "Due", "Updated", ""], shown.slice(0, 200).map((t) => [link(t.k), e(t.s),
           `${e(t.st)}${t.bl ? ' <span class="chip red">blocked</span>' : ""}`, e(t.a || "Unassigned"),
           `<span class="${C.overdueDays(t, D.today) ? "red" : ""}">${t.due || "–"}</span>`, t.up, `<a href="#draft-${e(t.k)}">note</a>`]));
     };
-    box.querySelectorAll(".quick button").forEach((b) => (b.onclick = () => { view.view = b.dataset.v; draw(); }));
-    who.onchange = () => { view.who = who.value; draw(); };
-    q.oninput = () => { view.q = q.value; draw(); };
-    days.onchange = () => { view.staleDays = Math.max(1, Math.floor(Number(days.value)) || D.staleDays); days.value = view.staleDays; draw(); };
-    box.querySelector("#csv").onclick = () => download(`tasks-${key || "watchlist"}-${view.view}-${D.today}.csv`, C.toCsv(shown, D.today, view.staleDays, D.site), "text/csv;charset=utf-8");
+    box.querySelectorAll(".quick button").forEach((b) => (b.onclick = () => { st.view = b.dataset.v; changed(true); draw(); }));
+    who.onchange = () => { st.who = who.value; changed(true); draw(); };
+    q.oninput = () => { st.q = q.value; changed(false); draw(); };
+    days.onchange = () => { view.staleDays = Math.max(1, Math.floor(Number(days.value)) || D.staleDays); days.value = view.staleDays; changed(false); draw(); };
+    box.querySelector("#csv").onclick = () => download(`tasks-${key || "watchlist"}-${st.view}-${D.today}.csv`, C.toCsv(shown, D.today, view.staleDays, D.site), "text/csv;charset=utf-8");
     draw();
   }
 
-  function squad(i) {
-    const q = D.squads[i];
+  function squad(st) {
+    const i = st.i, q = D.squads[i];
     if (!q || !q.key) return overview();
+    view.staleDays = st.days || D.staleDays;
     const all = list(q.key), s = C.stats(all, D.today, view.staleDays), by = new Map();
     for (const t of all) if (t.a) (by.get(t.a) || by.set(t.a, []).get(t.a)).push(t);
     for (const n of [q.focal, q.replacement]) if (!by.has(n)) by.set(n, []);
@@ -383,24 +410,31 @@ function client(C) {
       return [`${e(n)}${role(n) ? ` <span class="chip">${role(n)}</span>` : ""}`, c.open, red(c.overdue), c.d1, c.d4, c.d15, c.soon, c.blocked, c.stale];
     });
     main.innerHTML = `<p><a href="#">← All squads</a></p><div class="card"><h2>${e(q.name)} (${e(q.key)})</h2>${q.error ? `<p class="red">${e(q.error)}</p>` : ""}
-        <p><b>${s.open}</b> open · ${s.overdue} overdue · ${s.soon} due in 3 days · ${s.blocked} blocked · ${s.stale} stale</p><p>Overdue age: ${aging(s)}</p>
+        <p><b>${s.open}</b> open · ${s.overdue} overdue · ${s.soon} due in 3 days · ${s.blocked} blocked · ${s.stale} stale</p><p>Overdue age: ${aging(i, s)}</p>
         <p>Focal: ${person(q.focal)}<br>Replacement: ${person(q.replacement)}</p>${flagsOf(q.name)}</div>
       <div class="card"><h3>Workload by assignee</h3>${table(["Assignee", "Open", "Overdue", "1–3d", "4–14d", "over 14d", "Due soon", "Blocked", "Stale"], rows)}</div>
-      <div class="card"><div class="tabs"><button data-s="assigned">Assigned tasks (${s.open - s.unassigned})</button><button data-s="unassigned">Unassigned (${s.unassigned})</button></div><div id="panel"></div></div>`;
+      <div class="card" id="tasks"><div class="tabs">${[["all", "All tasks", s.open], ["assigned", "Assigned", s.open - s.unassigned], ["unassigned", "Unassigned", s.unassigned]]
+        .map(([v, label, n]) => `<button type="button" data-s="${v}">${label} (${n})</button>`).join("")}</div><div id="panel"></div></div>`;
     const tabs = main.querySelectorAll(".tabs button");
-    const draw = () => {
-      tabs.forEach((b) => b.classList.toggle("on", b.dataset.s === view.scope));
-      taskPanel(document.getElementById("panel"), all.filter((t) => (view.scope === "unassigned" ? !t.a : !!t.a)), ["late", "d1", "d4", "d15", "soon", "blocked", "stale", "all"], q.key);
+    // Clicks add a history entry (back/forward steps through them); typing only updates the current one.
+    const changed = (push) => {
+      st.days = days();
+      const hash = C.squadHash(i, st);
+      if (hash !== location.hash) history[push ? "pushState" : "replaceState"](null, "", hash);
     };
-    tabs.forEach((b) => (b.onclick = () => { view.scope = b.dataset.s; view.who = ""; draw(); }));
+    const draw = () => {
+      tabs.forEach((b) => { b.classList.toggle("on", b.dataset.s === st.scope); b.setAttribute("aria-pressed", b.dataset.s === st.scope); });
+      const scoped = all.filter((t) => st.scope === "all" || (st.scope === "unassigned" ? !t.a : !!t.a));
+      taskPanel(document.getElementById("panel"), scoped, ["late", "d1", "d4", "d15", "soon", "blocked", "stale", "all"], q.key, st, changed);
+    };
+    tabs.forEach((b) => (b.onclick = () => { st.scope = b.dataset.s; st.who = ""; changed(true); draw(); }));
     draw();
   }
 
   function watch() {
     const all = [...new Map(Object.values(D.tasks).flat().map((t) => [t.k, t])).values()];
     main.innerHTML = `<p><a href="#">← All squads</a></p><div class="card"><h2>Blocked &amp; stale watchlist</h2><p class="muted">Blocked: status containing “block” or “hold”, a “blocked” label, or flagged in Jira. Stale: no update for the number of days below. Includes unassigned tasks.</p><div id="panel"></div></div>`;
-    if (!["blocked", "stale"].includes(view.view)) view.view = "blocked";
-    taskPanel(document.getElementById("panel"), all, ["blocked", "stale"], "");
+    taskPanel(document.getElementById("panel"), all, ["blocked", "stale"], "", watched, () => {});
   }
 
   function micro() {
@@ -441,11 +475,13 @@ function client(C) {
     $("clear").onclick = () => { delete saved[read().key]; store(); fill(read().key); };
   }
 
-  function show() {
+  function show(scroll) {
     if (!D) return;
-    const h = location.hash, s = h.match(/^#s(\d)$/), d = h.match(/^#draft(?:-(.+))?$/);
+    const h = location.hash, s = C.parseSquadHash(h), d = h.match(/^#draft(?:-(.+))?$/);
     note.textContent = "Live Jira tasks. " + (D.leave.state === "ok" ? "Leave flags come from the leave app (approved leave, today)." : D.leave.state === "error" ? "Leave data could not be read (" + D.leave.message + "), so no leave status or leave flags are shown." : "Leave data is not connected, so no leave status or leave flags are shown.") + " Contains company data.";
-    s ? squad(+s[1]) : d ? draft(d[1] || "") : h === "#watch" ? watch() : h === "#micro" ? micro() : overview();
+    s ? squad(s) : d ? draft(d[1] || "") : h === "#watch" ? watch() : h === "#micro" ? micro() : overview();
+    const tasks = document.getElementById("tasks");
+    if (scroll && s?.filtered && tasks) tasks.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   const span = (ms) => `${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s`;
   function status() {
@@ -456,21 +492,23 @@ function client(C) {
   async function load(force) {
     if (busy) return;
     busy = true; button.disabled = true; button.textContent = force ? "Refreshing…" : "Loading…";
+    let first = false;
     try {
       const r = await fetch(force ? "/api/refresh" : "/api/data", force ? { method: "POST", headers: { "X-Squads": "1" } } : {});
       const body = await r.json();
       if (body.data) {
-        const first = !D;
+        first = !D;
         D = body.data; offset = body.serverNow - Date.now();
         if (first) view.staleDays = D.staleDays;
       }
       error = body.error ? "Refresh failed (" + body.error + "); showing the last good data" : "";
-      show();
+      show(first); // only scroll on page load, not on refresh
     } catch { error = "Cannot reach the script. Is its window still open?"; }
     busy = false; button.disabled = false; button.textContent = "Refresh now"; status();
   }
   button.onclick = () => load(true);
-  addEventListener("hashchange", () => { show(); scrollTo(0, 0); });
+  history.scrollRestoration = "manual";
+  addEventListener("hashchange", () => { scrollTo(0, 0); show(true); });
   setInterval(status, 1000);
   load(false);
 }
@@ -480,6 +518,8 @@ main{max-width:1150px;margin:auto;padding:16px}.note{background:#f8e2d6;padding:
 .card{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:14px;margin-bottom:14px;overflow-x:auto}.grid .card{margin:0}h2,h3{margin:0 0 8px;color:#003a5d}.red{color:#c00012;font-weight:700}.muted{color:#666}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #eee;vertical-align:top}select,input,button,textarea{font:inherit;padding:5px;margin:0 8px 8px 0}button{cursor:pointer}textarea{width:100%;box-sizing:border-box}pre{background:#f5f5f5;padding:10px;white-space:pre-wrap}
 .chip{display:inline-block;border:1px solid #ddd;border-radius:12px;padding:0 8px;margin:0 4px 2px 0;font-size:12px}.sub{display:block;background:#f5f5f5;border-radius:6px;padding:6px 8px;margin-top:6px}.flag{color:#c00012;font-weight:700;margin-top:6px}
+a.metric{cursor:pointer;color:inherit;text-decoration:none;border-radius:4px}a.metric:hover{text-decoration:underline}a.metric.red{color:#c00012}a.chip:hover{border-color:#003a5d;background:#eef6f8}
+a.chip.metric{border-radius:12px}a:focus-visible,button:focus-visible{outline:2px solid #003a5d;outline-offset:2px}a.sub.metric{color:#0000ee}#tasks{scroll-margin-top:8px}
 button.on{background:#003a5d;color:#fff}.meter{display:inline-block;width:80px;height:8px;background:#eee}.meter i{display:block;height:8px;background:#00adc6}.bar{display:flex;height:14px;min-width:4px}.bar i{display:block;height:14px}`;
 const page = () => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Squads Dashboard - live</title><style>${STYLE}</style></head>
 <body><header><a href="#">Squads Dashboard</a><button id="refresh">Refresh now</button><span id="sync">Loading…</span></header><div class="note" id="note">Loading…</div><main id="m"></main>
