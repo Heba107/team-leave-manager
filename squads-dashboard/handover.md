@@ -5,8 +5,8 @@ Run date: 2026-12-23 · Regenerate with `node scripts/handover.cjs`
 ## Summary
 | | Count |
 |---|---|
-| Test cases | 135 |
-| **Passed** | **124** |
+| Test cases | 142 |
+| **Passed** | **131** |
 | **Failed** | **2** |
 | Blocked (not run) | 9 |
 | Tasks passed | 50 of 61 |
@@ -34,7 +34,7 @@ Needs Node.js 20 or newer. The link works only while the command is running.
 The original `~/squads-dashboard` was not reachable (not on GitHub, and this session can't use your computer), so the app was **rebuilt from spec.md, plan.md and task.md**. It is not your earlier code. If you still have that folder, compare before replacing it.
 
 ## Live dashboard (squads-live.cjs)
-Tests TC-L-01 to TC-L-21. Run `npm run test:live` for 01–20. They use fake Jira and leave services.
+Tests TC-L-01 to TC-L-28. Run `npm run test:live` for all but 21. They use fake Jira and leave services.
 
 - Also run once by hand against your real Jira on 23 Dec 2026: all four projects loaded in about 28s; overview, FSR squad view, watchlist, CSV and Refresh worked with no page errors. Numbers were not all checked against Jira separately.
 - Not covered: your real leave app (leave flags ran on fake data only); digest, drafts and aliases on real data; Windows or Mac.
@@ -99,7 +99,7 @@ Tests TC-L-01 to TC-L-21. Run `npm run test:live` for 01–20. They use fake Jir
 | 10.3 | Counts and tooltip | 1 | 0 | 0 | PASS |
 | 10.4 | Sprint scope | 1 | 0 | 0 | PASS |
 | 10.5 | Check against real sprint | 2 | 0 | 0 | PASS |
-| L | Live dashboard (single file) | 21 | 0 | 0 | PASS |
+| L | Live dashboard (single file) | 28 | 0 | 0 | PASS |
 | 11.1 | All spaces | 3 | 0 | 0 | PASS |
 | 11.2 | Comments | 2 | 0 | 0 | PASS |
 | 11.3 | Jira links | 1 | 0 | 0 | PASS |
@@ -247,6 +247,13 @@ Tests TC-L-01 to TC-L-21. Run `npm run test:live` for 01–20. They use fake Jir
 | TC-L-19 | MICRO sprint view still works | browser, fake Jira and leave app | PASS |  |
 | TC-L-20 | no token or key in the page, data or output; nothing written; foreign requests refused | browser, fake Jira and leave app | PASS |  |
 | TC-L-21 | the token prompt stays hidden and the token is not saved | real terminal, fake Jira | PASS |  |
+| TC-L-22 | the address holds the filter, and a filtered link covers all tasks | unit | PASS |  |
+| TC-L-23 | overdue count opens exactly those tasks and scrolls to them | browser, fake Jira and leave app | PASS |  |
+| TC-L-24 | each ageing pill shows only overdue tasks of that age | browser, fake Jira and leave app | PASS |  |
+| TC-L-25 | blocked and stale counts open exactly those tasks | browser, fake Jira and leave app | PASS |  |
+| TC-L-26 | unassigned count still opens the unassigned tab with all its tasks | browser, fake Jira and leave app | PASS |  |
+| TC-L-27 | reload, back and forward keep the filter, tab and dropdown in step | browser, fake Jira and leave app | PASS |  |
+| TC-L-28 | counts work from the keyboard with a visible focus ring | browser, fake Jira and leave app | PASS |  |
 
 ## Problems found and fixed during testing
 - “Pending” timeline labels wrapped and overlapped at phone width (now TC-5.4-02).
