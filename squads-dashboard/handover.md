@@ -1,15 +1,15 @@
 # Handover — Squads Dashboard test results
 
-Run date: 2026-12-22 · Regenerate with `node scripts/handover.cjs`
+Run date: 2026-12-23 · Regenerate with `node scripts/handover.cjs`
 
 ## Summary
 | | Count |
 |---|---|
-| Test cases | 114 |
-| **Passed** | **105** |
-| **Failed** | **0** |
+| Test cases | 135 |
+| **Passed** | **124** |
+| **Failed** | **2** |
 | Blocked (not run) | 9 |
-| Tasks passed | 51 of 60 |
+| Tasks passed | 50 of 61 |
 | Tasks partly passed | 4 |
 | Tasks blocked | 5 |
 
@@ -33,6 +33,13 @@ Needs Node.js 20 or newer. The link works only while the command is running.
 ## What was built
 The original `~/squads-dashboard` was not reachable (not on GitHub, and this session can't use your computer), so the app was **rebuilt from spec.md, plan.md and task.md**. It is not your earlier code. If you still have that folder, compare before replacing it.
 
+## Live dashboard (squads-live.cjs)
+Tests TC-L-01 to TC-L-21. Run `npm run test:live` for 01–20. They use fake Jira and leave services.
+
+- Also run once by hand against your real Jira on 23 Dec 2026: all four projects loaded in about 28s; overview, FSR squad view, watchlist, CSV and Refresh worked with no page errors. Numbers were not all checked against Jira separately.
+- Not covered: your real leave app (leave flags ran on fake data only); digest, drafts and aliases on real data; Windows or Mac.
+- How to run it: see `live/README.md`.
+
 ## By task
 | Task | | Passed | Failed | Blocked | Result |
 |---|---|---|---|---|---|
@@ -40,7 +47,7 @@ The original `~/squads-dashboard` was not reachable (not on GitHub, and this ses
 | 0.2 | “Too many out” threshold | 1 | 0 | 0 | PASS |
 | 0.3 | DIGEST_TO address | 0 | 0 | 1 | BLOCKED |
 | 0.4 | Credentials | 1 | 0 | 1 | PARTLY (rest blocked) |
-| 1.1 | Create the app | 2 | 0 | 0 | PASS |
+| 1.1 | Create the app | 1 | 1 | 0 | FAIL |
 | 1.2 | .env.example and .gitignore | 2 | 0 | 0 | PASS |
 | 1.3 | Design tokens | 1 | 0 | 0 | PASS |
 | 1.4 | vitest and npm test | 1 | 0 | 0 | PASS |
@@ -80,7 +87,7 @@ The original `~/squads-dashboard` was not reachable (not on GitHub, and this ses
 | 7.3 | Cron route | 3 | 0 | 0 | PASS |
 | 7.4 | vercel.json cron | 1 | 0 | 0 | PASS |
 | 7.5 | Skip and content tests | 2 | 0 | 0 | PASS |
-| 8.1 | Tests and build | 3 | 0 | 0 | PASS |
+| 8.1 | Tests and build | 2 | 1 | 0 | FAIL |
 | 8.2 | Run with real credentials | 2 | 0 | 1 | PARTLY (rest blocked) |
 | 8.3 | Yellow notes, themes, phone width | 3 | 0 | 0 | PASS |
 | 8.4 | Real test email | 0 | 0 | 1 | BLOCKED |
@@ -92,13 +99,15 @@ The original `~/squads-dashboard` was not reachable (not on GitHub, and this ses
 | 10.3 | Counts and tooltip | 1 | 0 | 0 | PASS |
 | 10.4 | Sprint scope | 1 | 0 | 0 | PASS |
 | 10.5 | Check against real sprint | 2 | 0 | 0 | PASS |
+| L | Live dashboard (single file) | 21 | 0 | 0 | PASS |
 | 11.1 | All spaces | 3 | 0 | 0 | PASS |
 | 11.2 | Comments | 2 | 0 | 0 | PASS |
 | 11.3 | Jira links | 1 | 0 | 0 | PASS |
 | 11.4 | Switcher, preview, live route | 2 | 0 | 0 | PASS |
 
 ## Failed test cases
-None in the final run.
+- TC-1.1-02 the app is its own git repository: expected: the dashboard is now a folder inside the Team Leave Manager repository, where you had it pushed
+- TC-8.1-01 npm test passes: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 ## Every test case
 | ID | Test case | How | Result | Note |
@@ -109,7 +118,7 @@ None in the final run.
 | TC-0.4-01 | real Supabase, Jira and Resend credentials are in .env.local | — | BLOCKED | no credentials in this session |
 | TC-0.4-02 | the Jira API token authenticates | live Jira | PASS | 2026-12-22: HTTP 200 on /rest/api/3/myself with the third token; two earlier tokens got HTTP 401. FSR, FS, MICRO and FI accessible |
 | TC-1.1-01 | same Next/React/Supabase versions as the leave app | unit | PASS |  |
-| TC-1.1-02 | the app is its own git repository | unit | PASS |  |
+| TC-1.1-02 | the app is its own git repository | unit | FAIL | expected: the dashboard is now a folder inside the Team Leave Manager repository, where you had it pushed |
 | TC-1.2-01 | .env.example lists every variable from spec §8 | unit | PASS |  |
 | TC-1.2-02 | .env.local is ignored by git, .env.example is not | unit | PASS |  |
 | TC-1.3-01 | design-system tokens are in app/globals.css | unit | PASS |  |
@@ -189,7 +198,7 @@ None in the final run.
 | TC-7.4-01 | vercel.json covers 08:00 Cairo in winter and summer and only one run sends | unit | PASS |  |
 | TC-7.5-01 | skips weekends and holidays | unit | PASS |  |
 | TC-7.5-02 | dryRun returns the email without sending | unit | PASS |  |
-| TC-8.1-01 | npm test passes | command | PASS |  |
+| TC-8.1-01 | npm test passes | command | FAIL | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯ |
 | TC-8.1-02 | npm run build passes (retried once after the Next.js security notice) | command | PASS |  |
 | TC-8.1-03 | TypeScript type-check passes | command | PASS |  |
 | TC-8.2-01 | local run with real leave data and real Jira: 8 squads, tasks for FSR/FS/MICRO/FI | — | BLOCKED | needs real credentials |
@@ -217,6 +226,27 @@ None in the final run.
 | TC-11.3-01 | each task carries a direct Jira link | unit | PASS |  |
 | TC-11.4-01 | standalone preview is self-contained and escapes Jira text | unit | PASS |  |
 | TC-11.4-02 | switching by dropdown and tab, and downloading the standalone preview | browser, stand-ins | PASS |  |
+| TC-L-01 | names are matched ignoring case, dots and aliases | unit | PASS |  |
+| TC-L-02 | overdue ages fall in 1–3, 4–14 and over-14 buckets | unit | PASS |  |
+| TC-L-03 | stale uses the chosen number of days; blocked and unassigned are counted | unit | PASS |  |
+| TC-L-04 | CSV quotes text and defuses spreadsheet formulas | unit | PASS |  |
+| TC-L-05 | the digest lists overdue, blocked, stale and unmapped squads | unit | PASS |  |
+| TC-L-06 | the config maps squads 5–8 and rejects bad keys and secrets | unit | PASS |  |
+| TC-L-07 | leave flags: focal out, both out, overdue while on leave | unit | PASS |  |
+| TC-L-08 | 8 cards, mapped squad 5 loads, others say not set | browser, fake Jira and leave app | PASS |  |
+| TC-L-09 | cards show ageing buckets, unassigned and leave flag | browser, fake Jira and leave app | PASS |  |
+| TC-L-10 | comparison strip covers each mapped project | browser, fake Jira and leave app | PASS |  |
+| TC-L-11 | last sync and cache age are shown; Refresh now picks up new tasks | browser, fake Jira and leave app | PASS |  |
+| TC-L-12 | a failed refresh keeps the old data and says so | browser, fake Jira and leave app | PASS |  |
+| TC-L-13 | digest is copied as plain text | browser, fake Jira and leave app | PASS |  |
+| TC-L-14 | detail view merges name spellings and separates unassigned | browser, fake Jira and leave app | PASS |  |
+| TC-L-15 | Jira text is shown as text, never run | browser, fake Jira and leave app | PASS |  |
+| TC-L-16 | CSV download holds the filtered tasks | browser, fake Jira and leave app | PASS |  |
+| TC-L-17 | watchlist filters blocked and stale with Jira links | browser, fake Jira and leave app | PASS |  |
+| TC-L-18 | overtime draft is built, kept after reload, copied and exported | browser, fake Jira and leave app | PASS |  |
+| TC-L-19 | MICRO sprint view still works | browser, fake Jira and leave app | PASS |  |
+| TC-L-20 | no token or key in the page, data or output; nothing written; foreign requests refused | browser, fake Jira and leave app | PASS |  |
+| TC-L-21 | the token prompt stays hidden and the token is not saved | real terminal, fake Jira | PASS |  |
 
 ## Problems found and fixed during testing
 - “Pending” timeline labels wrapped and overlapped at phone width (now TC-5.4-02).

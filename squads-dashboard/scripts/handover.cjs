@@ -56,6 +56,10 @@ async function devServer() {
   const own = cases.find((c) => c.id === "TC-1.1-02" && c.status === "FAIL");
   if (own) own.note = "expected: the dashboard is now a folder inside the Team Leave Manager repository, where you had it pushed";
 
+  const unit = cases.filter((c) => c.how === "unit" && c.status === "FAIL");
+  const suite = cases.find((c) => c.id === "TC-8.1-01" && c.status === "FAIL");
+  if (suite && unit.length === 1) suite.note = `fails only because of ${unit[0].id} (the same failure counted again)`;
+
   const blocked = [
     ["TC-0.1-01", "Jira keys for squads 5–8 are set in config/squads.ts", "needs your choice of project keys"],
     ["TC-0.3-01", "DIGEST_TO holds the real recipient", "needs the address"],
